@@ -1,0 +1,33 @@
+:root {
+  /* Core Backgrounds */
+  --bg-primary: #050505;
+  --bg-secondary: #0b0b0f;
+  --bg-surface: #111116;
+  --bg-glass: rgba(17, 17, 22, 0.58);
+  --bg-glass-strong: rgba(11, 11, 15, 0.82);
+
+  /* Typography Colors */
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Holographic & Iridescent Accents */
+  --accent-purple: #b98cff;
+  --accent-lavender: #d8c4ff;
+  --accent-mint: #a8f5da;
+  --accent-silver: #c9cdd6;
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(185, 140, 255, 0.38);
+  --border-mint: rgba(168, 245, 218, 0.32);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Shadows & Glows */
+  --glow-purple: 0 0 60px rgba(185, 140, 255, 0.18);
+  --glow-mint: 0 0 60px rgba(168, 245, 218, 0.14);
+  --shadow-glass: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
