@@ -1,3 +1,4 @@
+import { useInView } from 'framer-motion'
 import { Activity, Cpu, Loader2, ShieldCheck } from 'lucide-react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ScrollReveal } from '../../components/animations/ScrollReveal'
@@ -35,6 +36,8 @@ export function RealTimeAnalysisSection() {
   const [hoverOhlc, setHoverOhlc] = useState<OhlcSnapshot | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const chartRef = useRef<ChartHandle>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const isChartVisible = useInView(sectionRef, { amount: 0.05 })
 
   const {
     candles,
@@ -43,7 +46,7 @@ export function RealTimeAnalysisSection() {
     lastUpdated,
     isLoadingOlder,
     loadOlderCandles,
-  } = useMarketCandles(selectedSymbol, timeframe)
+  } = useMarketCandles(selectedSymbol, timeframe, isChartVisible || isFullscreen)
 
   const latestCandle = candles[candles.length - 1]
   const displayOhlc: OhlcSnapshot | null =
@@ -91,8 +94,9 @@ export function RealTimeAnalysisSection() {
 
   return (
     <section
+      ref={sectionRef}
       id={feature.sectionId}
-      className="relative border-t border-white/10 bg-[#050505] py-20 sm:py-28"
+      className="relative border-t border-white/10 bg-[#050505] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>

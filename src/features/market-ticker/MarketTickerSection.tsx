@@ -1,4 +1,5 @@
-import { useContext, useState } from 'react'
+import { useInView } from 'framer-motion'
+import { useContext, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { MarketSelectionContext } from '../../providers/marketSelectionContext'
 
@@ -41,15 +42,19 @@ export function MarketTickerSection() {
     useContext(MarketSelectionContext)
   const reducedMotion = usePrefersReducedMotion()
   const [paused, setPaused] = useState(false)
+  const sectionRef = useRef<HTMLElement>(null)
+  const isInView = useInView(sectionRef, { amount: 0.05 })
 
   if (marketsError && markets.length === 0) {
     return null
   }
 
   const items = markets.length > 0 ? [...markets, ...markets] : []
+  const shouldPause = paused || !isInView
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Live Cryptocurrency Market Ticker"
       className="relative w-full overflow-hidden border-t border-b border-white/10 bg-[#050507] py-3"
     >
@@ -67,7 +72,7 @@ export function MarketTickerSection() {
             className={`flex w-max items-center gap-4 px-4 ${
               reducedMotion ? '' : 'animate-marquee'
             }`}
-            style={paused ? { animationPlayState: 'paused' } : undefined}
+            style={shouldPause ? { animationPlayState: 'paused' } : undefined}
           >
             {items.map((coin, idx) => {
               const positive = coin.change24h >= 0
@@ -82,6 +87,8 @@ export function MarketTickerSection() {
                     <img
                       src={coin.logoUrl}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="h-4 w-4 rounded-full object-contain"
                     />
                   ) : (
@@ -91,8 +98,8 @@ export function MarketTickerSection() {
                     />
                   )}
                   <span className="font-semibold text-[#F5F5F7]">{coin.baseAsset}</span>
-                  <span className="text-[#D8C4FF]">{formatTickerPrice(coin.price)}</span>
-                  <span className={positive ? 'text-[#A8F5DA]' : 'text-[#F472B6]'}>
+                  <span className="text-[#D8C4FF] tabular-nums">{formatTickerPrice(coin.price)}</span>
+                  <span className={`tabular-nums ${positive ? 'text-[#A8F5DA]' : 'text-[#F472B6]'}`}>
                     {positive ? '+' : ''}
                     {coin.change24h.toFixed(2)}%
                   </span>

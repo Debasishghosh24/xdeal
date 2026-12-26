@@ -11,7 +11,7 @@ export function GettingStartedSection() {
   return (
     <section
       id="getting-started"
-      className="relative border-t border-white/10 bg-[#060608] py-20 sm:py-28"
+      className="relative border-t border-white/10 bg-[#060608] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
@@ -19,13 +19,12 @@ export function GettingStartedSection() {
             eyebrow="ONBOARDING"
             title="Getting"
             highlight="Started"
-            description="Follow three simple steps to download the Android application, access the XDealAI portal, and explore market tools."
+            description="Start using XDealAI in three steps: install the Android app, access the XDealAI Portal, and inspect market tools."
             align="center"
           />
         </ScrollReveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {/* Step 1 */}
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           <ScrollReveal>
             <div className="glass-surface border-holographic flex h-full flex-col justify-between rounded-2xl p-6">
               <div>
@@ -34,20 +33,23 @@ export function GettingStartedSection() {
                   <Download className="h-4 w-4 text-[#A8F5DA]" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#F5F5F7]">
-                  Download Android App
+                  Download XDealAI APK
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                  Download the official Android APK package (`XDEAL-1-v1.0.apk`) directly
+                  Download the official Android application (`XDEAL-1-v1.0.apk`) directly
                   to your Android device.
                 </p>
               </div>
               <div className="mt-6">
-                <AppDownloadButton variant="outline" className="w-full justify-center" />
+                <AppDownloadButton
+                  variant="outline"
+                  wrapperClassName="w-full"
+                  className="w-full justify-center"
+                />
               </div>
             </div>
           </ScrollReveal>
 
-          {/* Step 2 */}
           <ScrollReveal delay={0.08}>
             <div className="glass-surface border-holographic flex h-full flex-col justify-between rounded-2xl p-6">
               <div>
@@ -56,11 +58,11 @@ export function GettingStartedSection() {
                   <Globe className="h-4 w-4 text-[#D8C4FF]" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#F5F5F7]">
-                  Access XDealAI Portal
+                  Login or Register
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                  Open the official XDealAI portal to sign in or manage your account
-                  directly on the platform.
+                  Open the XDealAI Portal to sign in with your Login ID or complete new
+                  account registration.
                 </p>
               </div>
               <div className="mt-6">
@@ -72,7 +74,6 @@ export function GettingStartedSection() {
             </div>
           </ScrollReveal>
 
-          {/* Step 3 */}
           <ScrollReveal delay={0.16}>
             <div className="glass-surface border-holographic flex h-full flex-col justify-between rounded-2xl p-6">
               <div>
@@ -81,11 +82,11 @@ export function GettingStartedSection() {
                   <Calculator className="h-4 w-4 text-[#A8F5DA]" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#F5F5F7]">
-                  Explore Charts & Calculator
+                  Inspect Charts & Calculator
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                  Inspect live cryptocurrency market charts, technical indicators, and
-                  hypothetical return estimates.
+                  Use the Trading Engine chart and USDT calculator to evaluate market
+                  conditions and plan projections.
                 </p>
               </div>
               <div className="mt-6">

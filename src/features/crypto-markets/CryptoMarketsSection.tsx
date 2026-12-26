@@ -116,10 +116,10 @@ export function CryptoMarketsSection() {
         <ScrollReveal>
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <SectionHeading
-              eyebrow="MARKET EXPLORER"
+              eyebrow="XDEALAI MARKET EXPLORER"
               title="Explore Crypto"
               highlight="Markets"
-              description="Monitor live public market data across major pairs. Select any asset to inspect its interactive chart in the Trading Engine."
+              description="Monitor public market feeds across major pairs and load any asset directly into the XDealAI Trading Engine. Market prices are informational; account actions take place in the XDealAI Portal."
             />
 
             <div className="flex flex-wrap items-center gap-3">

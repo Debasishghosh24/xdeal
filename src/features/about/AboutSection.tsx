@@ -1,4 +1,6 @@
+import { useInView } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { ScrollReveal } from '../../components/animations/ScrollReveal'
 import { Button } from '../../components/ui/Button'
 import { SectionHeading } from '../../components/ui/SectionHeading'
@@ -9,6 +11,19 @@ import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 export function AboutSection() {
   const { scrollTo } = useSmoothScroll()
   const reducedMotion = usePrefersReducedMotion()
+  const videoWrapRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const isVideoInView = useInView(videoWrapRef, { amount: 0.1 })
+
+  useEffect(() => {
+    const vid = videoRef.current
+    if (!vid || reducedMotion) return
+    if (isVideoInView) {
+      void vid.play().catch(() => {})
+    } else {
+      vid.pause()
+    }
+  }, [isVideoInView, reducedMotion])
 
   return (
     <section
@@ -67,11 +82,12 @@ export function AboutSection() {
             </div>
           </div>
 
-          <div className="relative lg:col-span-6">
+          <div ref={videoWrapRef} className="relative lg:col-span-6">
             <ScrollReveal delay={0.14}>
               <div className="relative">
                 <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#050507]">
                   <video
+                    ref={videoRef}
                     src="/videos/about-globe.mp4"
                     autoPlay={!reducedMotion}
                     loop

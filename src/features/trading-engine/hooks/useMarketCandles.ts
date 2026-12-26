@@ -3,7 +3,11 @@ import { fetchHistoricalCandles } from '../services/marketDataService'
 import { subscribeToKlineStream } from '../services/marketWebSocket'
 import type { CandleData, DataStatus, Timeframe } from '../types/market'
 
-export function useMarketCandles(symbol: string, timeframe: Timeframe) {
+export function useMarketCandles(
+  symbol: string,
+  timeframe: Timeframe,
+  isVisible = true
+) {
   const [candles, setCandles] = useState<CandleData[]>([])
   const [status, setStatus] = useState<DataStatus>('loading')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -11,6 +15,12 @@ export function useMarketCandles(symbol: string, timeframe: Timeframe) {
   const [isLoadingOlder, setIsLoadingOlder] = useState(false)
   const isFetchingOlderRef = useRef(false)
   const hasMoreHistoryRef = useRef(true)
+  const isVisibleRef = useRef(isVisible)
+  const lastUiSyncRef = useRef(0)
+
+  useEffect(() => {
+    isVisibleRef.current = isVisible
+  }, [isVisible])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -47,7 +57,13 @@ export function useMarketCandles(symbol: string, timeframe: Timeframe) {
           symbol,
           timeframe,
           onCandle: (incoming) => {
-            setLastUpdated(Date.now())
+            const now = Date.now()
+            // Throttle live UI updates to avoid excessive re-renders and skip when offscreen
+            if (!isVisibleRef.current || now - lastUiSyncRef.current < 500) {
+              return
+            }
+            lastUiSyncRef.current = now
+            setLastUpdated(now)
             setStatus('live')
             setCandles((prev) => {
               if (prev.length === 0) return [incoming]

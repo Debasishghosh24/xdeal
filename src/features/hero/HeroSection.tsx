@@ -1,8 +1,8 @@
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { RevealText } from '../../components/animations/RevealText'
 import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
@@ -18,10 +18,20 @@ gsap.registerPlugin(ScrollTrigger)
 export function HeroSection() {
   const { scrollTo } = useSmoothScroll()
   const reducedMotion = usePrefersReducedMotion()
-  const [pointer, setPointer] = useState({ x: 0, y: 0 })
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
   const sectionRef = useRef<HTMLElement>(null)
   const centerWrapRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(sectionRef, { amount: 0.05 })
+
+  const centerX = useSpring(
+    useTransform(pointerX, (v) => (reducedMotion ? 0 : v * 8)),
+    { stiffness: 120, damping: 22 }
+  )
+  const centerY = useSpring(
+    useTransform(pointerY, (v) => (reducedMotion ? 0 : v * 6)),
+    { stiffness: 120, damping: 22 }
+  )
 
   useEffect(() => {
     if (reducedMotion || !sectionRef.current || !centerWrapRef.current) return
@@ -29,6 +39,7 @@ export function HeroSection() {
     const tween = gsap.to(centerWrapRef.current, {
       y: -32,
       scale: 0.96,
+      force3D: true,
       ease: 'none',
       scrollTrigger: {
         trigger: sectionRef.current,
@@ -47,13 +58,13 @@ export function HeroSection() {
   const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
     if (reducedMotion || !sectionRef.current) return
     const rect = sectionRef.current.getBoundingClientRect()
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1
-    setPointer({ x: nx, y: ny })
+    pointerX.set(((e.clientX - rect.left) / rect.width) * 2 - 1)
+    pointerY.set(((e.clientY - rect.top) / rect.height) * 2 - 1)
   }
 
   const handlePointerLeave = () => {
-    setPointer({ x: 0, y: 0 })
+    pointerX.set(0)
+    pointerY.set(0)
   }
 
   const shouldFloat = !reducedMotion && isInView
@@ -92,7 +103,6 @@ export function HeroSection() {
       {/* Middle: Unified Connected Ecosystem (Mobile -> Desktop) */}
       <div className="relative z-10 mx-auto my-2 w-full max-w-7xl px-3 sm:my-3 sm:px-6">
         <div className="relative flex h-[290px] items-center justify-center sm:h-[340px] md:h-[400px] lg:h-[420px]">
-          {/* Responsive Orthogonal Circuit Traces (Always Visible Across All Viewports) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1200 480"
@@ -100,7 +110,6 @@ export function HeroSection() {
             fill="none"
             className="pointer-events-none absolute inset-0 z-0 h-full w-full"
           >
-            {/* Top-Left (AI Algorithms) -> Center */}
             <path
               d="M 180 95 L 330 95 Q 360 95 360 125 L 360 210 Q 360 238 390 238 L 510 238"
               stroke="rgba(255,255,255,0.14)"
@@ -114,8 +123,6 @@ export function HeroSection() {
               vectorEffect="non-scaling-stroke"
               className={shouldFloat ? 'animate-circuit-flow' : ''}
             />
-
-            {/* Bottom-Left (Real Time Analysis) -> Center */}
             <path
               d="M 185 385 L 340 385 Q 370 385 370 355 L 370 272 Q 370 244 400 244 L 510 244"
               stroke="rgba(255,255,255,0.12)"
@@ -129,8 +136,6 @@ export function HeroSection() {
               vectorEffect="non-scaling-stroke"
               className={shouldFloat ? 'animate-circuit-flow' : ''}
             />
-
-            {/* Top-Right (Secure Investment) -> Center */}
             <path
               d="M 1020 95 L 870 95 Q 840 95 840 125 L 840 210 Q 840 238 810 238 L 690 238"
               stroke="rgba(255,255,255,0.14)"
@@ -144,8 +149,6 @@ export function HeroSection() {
               vectorEffect="non-scaling-stroke"
               className={shouldFloat ? 'animate-circuit-flow' : ''}
             />
-
-            {/* Bottom-Right (Investment Calculator) -> Center */}
             <path
               d="M 1015 385 L 860 385 Q 830 385 830 355 L 830 272 Q 830 244 800 244 L 690 244"
               stroke="rgba(255,255,255,0.12)"
@@ -165,17 +168,16 @@ export function HeroSection() {
           <div ref={centerWrapRef} className="relative z-10 flex items-center justify-center">
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, scale: 0.92 }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                x: reducedMotion ? 0 : pointer.x * 8,
-                y: reducedMotion ? 0 : pointer.y * 6,
-              }}
+              animate={{ opacity: 1, scale: 1 }}
+              style={reducedMotion ? undefined : { x: centerX, y: centerY }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             >
               <motion.img
                 src={HERO_CENTER_ASSET.image}
                 alt={HERO_CENTER_ASSET.alt}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 draggable={false}
                 animate={shouldFloat ? { y: [0, -7, 0] } : { y: 0 }}
                 transition={
@@ -188,13 +190,13 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          {/* 4 Surrounding Feature Images (Always in Connected 4-Corner Layout) */}
           {HERO_FEATURE_ASSETS.map((asset, idx) => (
             <FloatingHeroObject
               key={asset.id}
               asset={asset}
               index={idx}
-              pointer={pointer}
+              pointerX={pointerX}
+              pointerY={pointerY}
               reducedMotion={reducedMotion}
               isInView={isInView}
               onNavigate={scrollTo}

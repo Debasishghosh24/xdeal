@@ -6,33 +6,33 @@ import { SectionHeading } from '../../components/ui/SectionHeading'
 const WORKFLOW_STAGES = [
   {
     step: '01',
-    title: 'Market Data Collection',
+    title: 'Dataset Ingestion',
     description:
-      'Collects and structures large financial datasets across global market feeds for continuous evaluation.',
+      'XDealAI collects and structures historical and real-time market feeds across major trading pairs.',
     icon: Database,
     accent: 'text-[#D8C4FF]',
   },
   {
     step: '02',
-    title: 'AI Market Analysis',
+    title: '24/7 Pattern Detection',
     description:
-      'Processes market data 24/7 faster than human analysis to detect emerging patterns and trends.',
+      'Processes price action and volume faster than manual analysis to surface emerging market trends.',
     icon: Activity,
     accent: 'text-[#A8F5DA]',
   },
   {
     step: '03',
-    title: 'Strategy Processing',
+    title: 'Strategy & Plan Modeling',
     description:
-      'Machine learning algorithms evaluate opportunities to support smart automated investment strategies.',
+      'Evaluates automated strategy signals alongside XDealAI daily plan parameters (2% / 4% calculator modeling).',
     icon: Cpu,
     accent: 'text-[#D8C4FF]',
   },
   {
     step: '04',
-    title: 'Market Insights',
+    title: 'Portal & Android Access',
     description:
-      'Delivers transparent AI-based decision making and actionable investment insights.',
+      'Review chart insights on the web console and access your account via the XDealAI Portal or Android APK.',
     icon: Sparkles,
     accent: 'text-[#A8F5DA]',
   },
@@ -42,32 +42,32 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="relative border-t border-white/10 bg-[#060608] py-20 sm:py-28"
+      className="relative border-t border-white/10 bg-[#060608] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="AI WORKFLOW"
+            eyebrow="XDEALAI WORKFLOW"
             title="How XDeal AI"
             highlight="Works"
-            description="A structured four-stage pipeline built around XDealAI's automated market analysis and transparent decision-making engine."
+            description="From market data ingestion to pattern detection and direct portal access, built around XDealAI's automated analysis engine."
             align="center"
           />
         </ScrollReveal>
 
-        <div className="mt-14 grid items-center gap-10 lg:grid-cols-12">
-          {/* Centerpiece Processor Artwork */}
+        <div className="mt-12 grid items-center gap-10 lg:grid-cols-12">
           <div className="flex justify-center lg:col-span-4">
             <ScrollReveal>
               <img
                 src={aiAlgorithmsImg}
                 alt="XDealAI Neural Processor"
+                loading="lazy"
+                decoding="async"
                 className="h-auto w-56 object-contain [mask-image:radial-gradient(ellipse_at_center,black_64%,transparent_98%)] sm:w-64"
               />
             </ScrollReveal>
           </div>
 
-          {/* 4-Stage Pipeline */}
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
             {WORKFLOW_STAGES.map((stage, idx) => {
               const Icon = stage.icon

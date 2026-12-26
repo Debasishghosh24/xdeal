@@ -1,21 +1,29 @@
-import { motion } from 'framer-motion'
+import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import phoneDuoImg from '../../../assets/Neon XDealAI Android Phone Duo.png'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
 
 interface AppMockupProps {
-  pointer?: { x: number; y: number }
+  pointerX: MotionValue<number>
+  pointerY: MotionValue<number>
   isInView?: boolean
 }
 
 export function AppMockup({
-  pointer = { x: 0, y: 0 },
+  pointerX,
+  pointerY,
   isInView = true,
 }: AppMockupProps) {
   const reducedMotion = usePrefersReducedMotion()
   const shouldFloat = !reducedMotion && isInView
 
-  const px = reducedMotion ? 0 : pointer.x * 12
-  const py = reducedMotion ? 0 : pointer.y * 8
+  const springX = useSpring(
+    useTransform(pointerX, (v) => (reducedMotion ? 0 : v * 12)),
+    { stiffness: 110, damping: 22 }
+  )
+  const springY = useSpring(
+    useTransform(pointerY, (v) => (reducedMotion ? 0 : v * 8)),
+    { stiffness: 110, damping: 22 }
+  )
 
   return (
     <motion.div
@@ -26,8 +34,7 @@ export function AppMockup({
       className="relative flex w-full items-center justify-center"
     >
       <motion.div
-        animate={reducedMotion ? undefined : { x: px, y: py }}
-        transition={{ type: 'spring', stiffness: 110, damping: 22 }}
+        style={reducedMotion ? undefined : { x: springX, y: springY }}
         className="w-full max-w-[360px] sm:max-w-[440px] lg:max-w-[540px]"
       >
         <motion.div
@@ -42,6 +49,8 @@ export function AppMockup({
           <motion.img
             src={phoneDuoImg}
             alt="XDealAI Android Mobile App Showcase"
+            loading="lazy"
+            decoding="async"
             draggable={false}
             animate={shouldFloat ? { y: [0, -10, 0] } : { y: 0 }}
             transition={

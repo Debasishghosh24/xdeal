@@ -60,12 +60,12 @@ export function Navbar() {
           : 'py-4 sm:py-5'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4 lg:px-8">
         {/* Left: Brand */}
         <a
           href="#home"
           onClick={(e) => handleNavClick(e, '#home')}
-          className="shrink-0 rounded-full py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98CFF]"
+          className="shrink-0 justify-self-start rounded-full py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98CFF]"
           aria-label={BRAND_CONTENT.name}
         >
           <XDealLogo size={32} />
@@ -74,7 +74,7 @@ export function Navbar() {
         {/* Center: Floating Glass Pill Nav (Desktop lg+) */}
         <nav
           aria-label="Primary Navigation"
-          className="glass-pill hidden items-center gap-1 rounded-full p-1.5 lg:flex"
+          className="glass-pill hidden items-center gap-1 justify-self-center rounded-full p-1.5 lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id
@@ -101,20 +101,20 @@ export function Navbar() {
         </nav>
 
         {/* Right: Download App + Portal CTA (Desktop lg+) & Hamburger (< lg) */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center justify-self-end gap-2.5">
           <AppDownloadButton
             variant="outline"
             wrapperClassName="hidden lg:inline-flex"
-            className="px-4 py-2 text-xs"
+            className="h-9 px-4 py-0 text-xs"
           />
 
           <Button
             to="/portal"
             variant="primary"
-            className="hidden px-5 py-2 text-xs lg:inline-flex lg:text-sm"
+            className="hidden h-9 px-4 py-0 text-xs lg:inline-flex"
           >
             <span>{BRAND_CONTENT.portalLabel}</span>
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
 
           <button

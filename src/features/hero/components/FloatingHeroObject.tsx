@@ -1,10 +1,11 @@
-import { motion } from 'framer-motion'
+import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import type { HeroFeatureAsset } from '../config/heroAssets'
 
 interface FloatingHeroObjectProps {
   asset: HeroFeatureAsset
   index: number
-  pointer: { x: number; y: number }
+  pointerX: MotionValue<number>
+  pointerY: MotionValue<number>
   reducedMotion: boolean
   isInView: boolean
   onNavigate: (href: string) => void
@@ -14,15 +15,21 @@ interface FloatingHeroObjectProps {
 export function FloatingHeroObject({
   asset,
   index,
-  pointer,
+  pointerX,
+  pointerY,
   reducedMotion,
   isInView,
   onNavigate,
   className = '',
 }: FloatingHeroObjectProps) {
-  const px = reducedMotion ? 0 : pointer.x * asset.parallaxFactor
-  const py = reducedMotion ? 0 : pointer.y * Math.abs(asset.parallaxFactor) * 0.65
   const shouldFloat = !reducedMotion && isInView
+  const rawX = useTransform(pointerX, (v) => (reducedMotion ? 0 : v * asset.parallaxFactor))
+  const rawY = useTransform(
+    pointerY,
+    (v) => (reducedMotion ? 0 : v * Math.abs(asset.parallaxFactor) * 0.65)
+  )
+  const springX = useSpring(rawX, { stiffness: 120, damping: 20 })
+  const springY = useSpring(rawY, { stiffness: 120, damping: 20 })
 
   return (
     <motion.div
@@ -35,10 +42,7 @@ export function FloatingHeroObject({
       }}
       className={className}
     >
-      <motion.div
-        animate={reducedMotion ? undefined : { x: px, y: py }}
-        transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-      >
+      <motion.div style={reducedMotion ? undefined : { x: springX, y: springY }}>
         <motion.a
           href={asset.href}
           onClick={(e) => {
@@ -76,6 +80,8 @@ export function FloatingHeroObject({
               src={asset.image}
               alt={asset.alt}
               loading="eager"
+              fetchPriority="high"
+              decoding="async"
               draggable={false}
               className="h-auto w-[clamp(66px,18vw,92px)] select-none object-contain [mask-image:radial-gradient(ellipse_at_center,black_64%,transparent_98%)] md:w-[155px] lg:w-[185px]"
             />
