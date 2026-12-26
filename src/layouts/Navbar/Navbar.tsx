@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
 import { XDealLogo } from '../../components/ui/XDealLogo'
 import { BRAND_CONTENT, NAV_ITEMS } from '../../constants/content'
+import { PWAInstallButton } from '../../features/pwa/components/PWAInstallButton'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 
@@ -100,9 +100,9 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Download App + Portal CTA (Desktop lg+) & Hamburger (< lg) */}
+        {/* Right: Install App + Portal CTA (Desktop lg+) & Hamburger (< lg) */}
         <div className="flex shrink-0 items-center justify-self-end gap-2.5">
-          <AppDownloadButton
+          <PWAInstallButton
             variant="outline"
             wrapperClassName="hidden lg:inline-flex"
             className="h-9 px-4 py-0 text-xs"
@@ -155,11 +155,12 @@ export function Navbar() {
                 </a>
               ))}
               <div className="mt-2 flex flex-col gap-2.5 border-t border-white/10 pt-3">
-                <AppDownloadButton
+                <PWAInstallButton
                   variant="outline"
                   magnetic={false}
                   wrapperClassName="w-full"
                   className="w-full justify-center"
+                  onAction={() => setMobileOpen(false)}
                 />
                 <Button
                   to="/portal"

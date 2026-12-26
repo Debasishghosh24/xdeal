@@ -30,9 +30,9 @@ const WORKFLOW_STAGES = [
   },
   {
     step: '04',
-    title: 'Portal & Android Access',
+    title: 'Portal & App Access',
     description:
-      'Review chart insights on the web console and access your account via the XDealAI Portal or Android APK.',
+      'Review chart insights on the web console and access your account via the XDealAI Portal or installed web app.',
     icon: Sparkles,
     accent: 'text-[#A8F5DA]',
   },

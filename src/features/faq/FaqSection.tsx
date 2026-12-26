@@ -21,9 +21,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'XDealAI collects and processes market data 24/7 faster than manual human analysis, using machine learning models to identify trends and support transparent AI-based decision making.',
   },
   {
-    question: 'How can I download the Android app?',
+    question: 'How can I install the XDeal AI app?',
     answer:
-      'Click any Download App or Download APK button on the website to download the official Android package (XDEAL-1-v1.0.apk). Note that this APK is for Android devices only.',
+      'Click any Install App button on the website to install XDeal AI directly from supported browsers.',
   },
   {
     question: 'How does the investment calculator work?',

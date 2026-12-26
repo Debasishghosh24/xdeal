@@ -84,15 +84,15 @@ export function WhyXDealSection() {
                   <Smartphone className="h-5 w-5" />
                 </span>
                 <h3 className="mt-5 text-xl font-semibold text-[#F5F5F7]">
-                  Web Portal + Android APK
+                  Web Portal + Installable PWA
                 </h3>
                 <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#A1A1AA]">
-                  Access your account through the XDealAI Portal or install the official
-                  XDEAL-1-v1.0.apk directly on your Android device.
+                  Access your account through the XDealAI Portal or install XDeal AI
+                  directly to your home screen on supported mobile and desktop browsers.
                 </p>
               </div>
               <div className="mt-6 border-t border-white/10 pt-4 text-xs text-[#71717A]">
-                Direct Android APK v1.0 & web portal access
+                Standalone web app + web portal access
               </div>
             </div>
           </ScrollReveal>

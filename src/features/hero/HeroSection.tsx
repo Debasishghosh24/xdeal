@@ -4,12 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { RevealText } from '../../components/animations/RevealText'
-import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
-import { APP_DOWNLOAD } from '../../constants/appDownload'
 import { HERO_CONTENT } from '../../constants/content'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
+import { PWAInstallButton } from '../pwa/components/PWAInstallButton'
 import { FloatingHeroObject } from './components/FloatingHeroObject'
 import { HERO_CENTER_ASSET, HERO_FEATURE_ASSETS } from './config/heroAssets'
 
@@ -231,11 +230,8 @@ export function HeroSection() {
               <span>{HERO_CONTENT.secondaryCta}</span>
               <ArrowUpRight className="h-4 w-4 text-[#A8F5DA]" />
             </Button>
-            <AppDownloadButton variant="secondary" />
+            <PWAInstallButton variant="secondary" />
           </div>
-          <p className="mt-3 text-[11px] tracking-[0.12em] text-[#71717A]">
-            {APP_DOWNLOAD.supportingLabel}
-          </p>
         </RevealText>
       </div>
     </section>

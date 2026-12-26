@@ -1,9 +1,9 @@
 import { ArrowRight, ArrowUpRight, Calculator, Download, Globe } from 'lucide-react'
 import { ScrollReveal } from '../../components/animations/ScrollReveal'
-import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
 import { SectionHeading } from '../../components/ui/SectionHeading'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
+import { PWAInstallButton } from '../pwa/components/PWAInstallButton'
 
 export function GettingStartedSection() {
   const { scrollTo } = useSmoothScroll()
@@ -19,7 +19,7 @@ export function GettingStartedSection() {
             eyebrow="ONBOARDING"
             title="Getting"
             highlight="Started"
-            description="Start using XDealAI in three steps: install the Android app, access the XDealAI Portal, and inspect market tools."
+            description="Start using XDealAI in three steps: install the XDeal AI app, access the XDealAI Portal, and inspect market tools."
             align="center"
           />
         </ScrollReveal>
@@ -33,15 +33,15 @@ export function GettingStartedSection() {
                   <Download className="h-4 w-4 text-[#A8F5DA]" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#F5F5F7]">
-                  Download XDealAI APK
+                  Install XDeal AI App
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                  Download the official Android application (`XDEAL-1-v1.0.apk`) directly
-                  to your Android device.
+                  Add XDeal AI directly to your home screen or desktop for a standalone
+                  app experience.
                 </p>
               </div>
               <div className="mt-6">
-                <AppDownloadButton
+                <PWAInstallButton
                   variant="outline"
                   wrapperClassName="w-full"
                   className="w-full justify-center"
@@ -82,7 +82,7 @@ export function GettingStartedSection() {
                   <Calculator className="h-4 w-4 text-[#A8F5DA]" />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#F5F5F7]">
-                  Inspect Charts & Calculator
+                  Inspect Charts &amp; Calculator
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
                   Use the Trading Engine chart and USDT calculator to evaluate market
