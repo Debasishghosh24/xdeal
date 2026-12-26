@@ -81,13 +81,13 @@ export function FloatingHeroObject({
             />
           </motion.div>
 
-          <span className="mt-1 inline-flex items-center gap-1 text-[9px] font-medium tracking-[0.1em] text-[#A1A1AA] uppercase transition-colors duration-200 group-hover:text-[#F5F5F7] sm:text-[10px] md:mt-1.5 md:gap-1.5 md:text-[11px] md:tracking-[0.14em]">
+          <span className="mt-1 inline-flex max-w-[140px] items-center gap-1 text-[8.5px] font-medium tracking-[0.06em] text-[#A1A1AA] uppercase transition-colors duration-200 group-hover:text-[#F5F5F7] sm:max-w-none sm:text-[10px] md:mt-1.5 md:gap-1.5 md:text-[11px] md:tracking-[0.14em]">
             <span
               className={`h-1 w-1 shrink-0 rounded-full ${
                 asset.pulseColor === 'mint' ? 'bg-[#A8F5DA]' : 'bg-[#B98CFF]'
               }`}
             />
-            <span className="whitespace-nowrap">{asset.title}</span>
+            <span className="truncate sm:whitespace-nowrap">{asset.title}</span>
           </span>
         </motion.a>
       </motion.div>

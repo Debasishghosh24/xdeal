@@ -7,7 +7,7 @@ import { RevealText } from '../../components/animations/RevealText'
 import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
 import { APP_DOWNLOAD } from '../../constants/appDownload'
-import { HERO_CONTENT, PORTAL_URL } from '../../constants/content'
+import { HERO_CONTENT } from '../../constants/content'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 import { FloatingHeroObject } from './components/FloatingHeroObject'
@@ -64,7 +64,7 @@ export function HeroSection() {
       id="home"
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      className="relative flex flex-col items-center justify-between overflow-hidden bg-[#060608] pt-24 pb-10 sm:pt-28 md:min-h-screen md:pt-32 md:pb-12"
+      className="relative flex flex-col items-center justify-between overflow-hidden bg-[#060608] pt-24 pb-10 sm:pt-28 md:min-h-screen lg:pt-24 lg:pb-8"
     >
       {/* Subtle Organic Matte Silhouettes */}
       <div
@@ -90,8 +90,8 @@ export function HeroSection() {
       </div>
 
       {/* Middle: Unified Connected Ecosystem (Mobile -> Desktop) */}
-      <div className="relative z-10 mx-auto my-3 w-full max-w-7xl px-3 sm:my-4 sm:px-6">
-        <div className="relative flex h-[300px] items-center justify-center sm:h-[340px] md:h-[420px] lg:h-[480px]">
+      <div className="relative z-10 mx-auto my-2 w-full max-w-7xl px-3 sm:my-3 sm:px-6">
+        <div className="relative flex h-[290px] items-center justify-center sm:h-[340px] md:h-[400px] lg:h-[420px]">
           {/* Responsive Orthogonal Circuit Traces (Always Visible Across All Viewports) */}
           <svg
             aria-hidden="true"
@@ -225,12 +225,7 @@ export function HeroSection() {
               <span>{HERO_CONTENT.primaryCta}</span>
               <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button
-              href={PORTAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outline"
-            >
+            <Button to="/portal" variant="outline">
               <span>{HERO_CONTENT.secondaryCta}</span>
               <ArrowUpRight className="h-4 w-4 text-[#A8F5DA]" />
             </Button>

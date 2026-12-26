@@ -37,7 +37,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative border-t border-white/10 bg-[#0B0B0F] py-24 sm:py-32"
+      className="relative border-t border-white/10 bg-[#0B0B0F] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-12">

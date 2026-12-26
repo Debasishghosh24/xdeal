@@ -39,7 +39,7 @@ export function AIAlgorithmsSection() {
   return (
     <section
       id={feature.sectionId}
-      className="bg-tech-grid relative border-t border-white/10 bg-[#050505] py-24 sm:py-32"
+      className="bg-tech-grid relative border-t border-white/10 bg-[#050505] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>

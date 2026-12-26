@@ -13,7 +13,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative border-t border-white/10 bg-[#060608] py-24 sm:py-32"
+      className="relative border-t border-white/10 bg-[#060608] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">

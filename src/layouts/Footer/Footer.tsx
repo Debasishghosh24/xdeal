@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { XDealLogo } from '../../components/ui/XDealLogo'
-import { BRAND_CONTENT, NAV_ITEMS, PORTAL_URL } from '../../constants/content'
+import { BRAND_CONTENT, NAV_ITEMS } from '../../constants/content'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 
 export function Footer() {
@@ -38,15 +39,13 @@ export function Footer() {
                 {item.label}
               </a>
             ))}
-            <a
-              href={PORTAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/portal"
               className="inline-flex items-center gap-1 text-sm font-medium text-[#A8F5DA] transition-opacity hover:opacity-80"
             >
               <span>{BRAND_CONTENT.portalLabel}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </Link>
           </nav>
         </div>
 

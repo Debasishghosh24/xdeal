@@ -5,7 +5,7 @@ import { ScrollReveal } from '../../components/animations/ScrollReveal'
 import { Button } from '../../components/ui/Button'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { SectionHeading } from '../../components/ui/SectionHeading'
-import { CALCULATOR_CONTENT, PORTAL_URL } from '../../constants/content'
+import { CALCULATOR_CONTENT } from '../../constants/content'
 
 interface CalculationResult {
   principal: number
@@ -56,7 +56,7 @@ export function InvestmentCalculatorSection() {
   return (
     <section
       id="calculator"
-      className="bg-dot-matrix relative border-t border-white/10 bg-[#050505] py-24 sm:py-32"
+      className="bg-dot-matrix relative border-t border-white/10 bg-[#050505] py-16 sm:py-24"
     >
       <div
         aria-hidden="true"
@@ -190,14 +190,11 @@ export function InvestmentCalculatorSection() {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex justify-end">
-                    <Button
-                      href={PORTAL_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="secondary"
-                      className="px-5 py-2 text-xs"
-                    >
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[11px] text-[#71717A]">
+                      Hypothetical projection only; not a guarantee of actual returns.
+                    </span>
+                    <Button to="/portal" variant="secondary" className="px-5 py-2 text-xs">
                       <span>Start Investing</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#A8F5DA]" />
                     </Button>

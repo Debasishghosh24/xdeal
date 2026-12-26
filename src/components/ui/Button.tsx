@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { MagneticButton } from '../animations/MagneticButton'
 
 type Variant = 'primary' | 'secondary' | 'outline'
@@ -13,11 +14,19 @@ interface BaseProps {
 type ButtonProps = BaseProps &
   ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: undefined
+    to?: undefined
   }
 
 type AnchorProps = BaseProps &
   AnchorHTMLAttributes<HTMLAnchorElement> & {
     href: string
+    to?: undefined
+  }
+
+type RouterLinkProps = BaseProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+    to: string
+    href?: undefined
   }
 
 const variantClasses: Record<Variant, string> = {
@@ -29,7 +38,7 @@ const variantClasses: Record<Variant, string> = {
     'border border-[#2563EB]/45 bg-[#060A17]/80 text-[#F5F5F7] font-medium hover:border-[#7ED321]/70 hover:bg-[#0A1124]',
 }
 
-export function Button(props: ButtonProps | AnchorProps) {
+export function Button(props: ButtonProps | AnchorProps | RouterLinkProps) {
   const {
     children,
     variant = 'primary',
@@ -46,7 +55,15 @@ export function Button(props: ButtonProps | AnchorProps) {
   const classes = `${base} ${variantClasses[variant]} ${className}`
 
   const content =
-    'href' in props && props.href !== undefined ? (
+    'to' in props && props.to !== undefined ? (
+      <Link
+        to={props.to}
+        className={classes}
+        {...(rest as Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>)}
+      >
+        {children}
+      </Link>
+    ) : 'href' in props && props.href !== undefined ? (
       <a className={classes} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
         {children}
       </a>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AppDownloadButton } from '../../components/ui/AppDownloadButton'
 import { Button } from '../../components/ui/Button'
 import { XDealLogo } from '../../components/ui/XDealLogo'
-import { BRAND_CONTENT, NAV_ITEMS, PORTAL_URL } from '../../constants/content'
+import { BRAND_CONTENT, NAV_ITEMS } from '../../constants/content'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useSmoothScroll } from '../../hooks/useSmoothScroll'
 
@@ -109,9 +109,7 @@ export function Navbar() {
           />
 
           <Button
-            href={PORTAL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            to="/portal"
             variant="primary"
             className="hidden px-5 py-2 text-xs lg:inline-flex lg:text-sm"
           >
@@ -164,11 +162,10 @@ export function Navbar() {
                   className="w-full justify-center"
                 />
                 <Button
-                  href={PORTAL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  to="/portal"
                   variant="primary"
                   magnetic={false}
+                  onClick={() => setMobileOpen(false)}
                   className="w-full justify-center"
                 >
                   <span>{BRAND_CONTENT.portalLabel}</span>

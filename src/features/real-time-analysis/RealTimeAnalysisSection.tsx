@@ -1,181 +1,93 @@
-import { Activity, Cpu, ShieldCheck } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, Cpu, Loader2, ShieldCheck } from 'lucide-react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { ScrollReveal } from '../../components/animations/ScrollReveal'
 import { Button } from '../../components/ui/Button'
-import { FEATURES_CONTENT, PORTAL_URL } from '../../constants/content'
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { FEATURES_CONTENT } from '../../constants/content'
+import { useSmoothScroll } from '../../hooks/useSmoothScroll'
+import { MarketSelectionContext } from '../../providers/marketSelectionContext'
+import { ChartToolbar } from '../trading-engine/components/ChartToolbar'
+import {
+  LightweightChartCanvas,
+  type ChartHandle,
+} from '../trading-engine/components/LightweightChartCanvas'
+import { useMarketCandles } from '../trading-engine/hooks/useMarketCandles'
+import type {
+  ChartType,
+  IndicatorKey,
+  OhlcSnapshot,
+  Timeframe,
+} from '../trading-engine/types/market'
 
-type Timeframe = '1m' | '5m' | '15m' | '1h' | '4h' | '1D'
-const TIMEFRAMES: Timeframe[] = ['1m', '5m', '15m', '1h', '4h', '1D']
-const PAIRS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT'] as const
-
-interface Candle {
-  open: number
-  close: number
-  high: number
-  low: number
-  volume: number
-}
-
-function generateCandles(seed: number, count = 48): Candle[] {
-  const list: Candle[] = []
-  let prev = 66000 + seed * 120
-  for (let i = 0; i < count; i++) {
-    const wave = Math.sin((i + seed) * 0.28) * 340 + Math.cos((i + seed) * 0.14) * 210
-    const delta = wave * 0.35 + (i % 3 === 0 ? 1 : -1) * 140
-    const open = prev
-    const close = Math.max(65200, Math.min(68800, open + delta))
-    const high = Math.max(open, close) + 120 + ((i * 37) % 180)
-    const low = Math.min(open, close) - 110 - ((i * 29) % 160)
-    const volume = 25 + ((i * 53 + seed * 17) % 75)
-    list.push({ open, close, high, low, volume })
-    prev = close
-  }
-  return list
+function formatPrice(val: number): string {
+  if (val >= 1000) return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  if (val >= 1) return val.toFixed(4)
+  return val.toFixed(5)
 }
 
 export function RealTimeAnalysisSection() {
   const feature = FEATURES_CONTENT[1]
-  const [timeframe, setTimeframe] = useState<Timeframe>('1h')
-  const [pairIndex, setPairIndex] = useState(0)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const reducedMotion = usePrefersReducedMotion()
+  const { selectedSymbol, selectSymbol } = useContext(MarketSelectionContext)
+  const { scrollTo } = useSmoothScroll()
 
-  const seed = useMemo(
-    () => TIMEFRAMES.indexOf(timeframe) * 7 + pairIndex * 13,
-    [timeframe, pairIndex]
-  )
+  const [timeframe, setTimeframe] = useState<Timeframe>('1h')
+  const [chartType, setChartType] = useState<ChartType>('candlestick')
+  const [activeIndicators, setActiveIndicators] = useState<IndicatorKey[]>(['sma'])
+  const [hoverOhlc, setHoverOhlc] = useState<OhlcSnapshot | null>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const chartRef = useRef<ChartHandle>(null)
+
+  const {
+    candles,
+    status,
+    errorMessage,
+    lastUpdated,
+    isLoadingOlder,
+    loadOlderCandles,
+  } = useMarketCandles(selectedSymbol, timeframe)
+
+  const latestCandle = candles[candles.length - 1]
+  const displayOhlc: OhlcSnapshot | null =
+    hoverOhlc ??
+    (latestCandle
+      ? {
+          open: latestCandle.open,
+          high: latestCandle.high,
+          low: latestCandle.low,
+          close: latestCandle.close,
+          volume: latestCandle.volume,
+          changePercent:
+            latestCandle.open !== 0
+              ? ((latestCandle.close - latestCandle.open) / latestCandle.open) * 100
+              : 0,
+          time: Number(latestCandle.time),
+        }
+      : null)
+
+  const toggleIndicator = (key: IndicatorKey) => {
+    setActiveIndicators((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    )
+  }
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const candles = generateCandles(seed)
-
-    const draw = () => {
-      const w = canvas.width
-      const h = canvas.height
-      ctx.clearRect(0, 0, w, h)
-
-      const padRight = 66
-      const padBottom = 26
-      const chartW = w - padRight
-      const chartH = h - padBottom
-      const minPrice = 65000
-      const maxPrice = 69200
-      const toY = (p: number) =>
-        chartH - ((p - minPrice) / (maxPrice - minPrice)) * (chartH - 20) - 10
-
-      // Grid lines + right price axis labels
-      ctx.font = '11px Inter, sans-serif'
-      ctx.textAlign = 'left'
-      for (let p = 65500; p <= 69000; p += 500) {
-        const y = toY(p)
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)'
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        ctx.moveTo(0, y)
-        ctx.lineTo(chartW, y)
-        ctx.stroke()
-
-        ctx.fillStyle = '#71717A'
-        ctx.fillText(p.toLocaleString('en-US', { minimumFractionDigits: 2 }), chartW + 8, y + 4)
-      }
-
-      const step = chartW / candles.length
-      const candleW = Math.max(4, step * 0.56)
-
-      // Volume bars at bottom
-      candles.forEach((c, idx) => {
-        const x = idx * step + step * 0.5 - candleW * 0.5
-        const isBull = c.close >= c.open
-        const barH = (c.volume / 100) * 42
-        ctx.fillStyle = isBull ? 'rgba(168, 245, 218, 0.24)' : 'rgba(185, 140, 255, 0.22)'
-        ctx.fillRect(x, chartH - barH, candleW, barH)
-      })
-
-      // Candlesticks matched to UI mint & holographic purple/rose
-      candles.forEach((c, idx) => {
-        const cx = idx * step + step * 0.5
-        const isBull = c.close >= c.open
-        const color = isBull ? '#A8F5DA' : '#F472B6'
-
-        ctx.strokeStyle = color
-        ctx.lineWidth = 1.2
-        ctx.beginPath()
-        ctx.moveTo(cx, toY(c.high))
-        ctx.lineTo(cx, toY(c.low))
-        ctx.stroke()
-
-        const yOpen = toY(c.open)
-        const yClose = toY(c.close)
-        const bodyTop = Math.min(yOpen, yClose)
-        const bodyH = Math.max(2.5, Math.abs(yClose - yOpen))
-        ctx.fillStyle = color
-        ctx.fillRect(cx - candleW * 0.5, bodyTop, candleW, bodyH)
-      })
-
-      // Moving Average Line 1 (Holographic Purple)
-      ctx.strokeStyle = '#B98CFF'
-      ctx.lineWidth = 1.6
-      ctx.beginPath()
-      candles.forEach((_, idx) => {
-        const slice = candles.slice(Math.max(0, idx - 5), idx + 1)
-        const avg = slice.reduce((acc, c) => acc + c.close, 0) / slice.length
-        const cx = idx * step + step * 0.5
-        const cy = toY(avg)
-        if (idx === 0) ctx.moveTo(cx, cy)
-        else ctx.lineTo(cx, cy)
-      })
-      ctx.stroke()
-
-      // Moving Average Line 2 (Soft Lavender / Silver)
-      ctx.strokeStyle = '#D8C4FF'
-      ctx.lineWidth = 1.25
-      ctx.beginPath()
-      candles.forEach((_, idx) => {
-        const slice = candles.slice(Math.max(0, idx - 10), idx + 1)
-        const avg = slice.reduce((acc, c) => acc + c.close, 0) / slice.length
-        const cx = idx * step + step * 0.5
-        const cy = toY(avg)
-        if (idx === 0) ctx.moveTo(cx, cy)
-        else ctx.lineTo(cx, cy)
-      })
-      ctx.stroke()
-
-      // Highlighted last price badge on right axis
-      const lastClose = candles[candles.length - 1].close
-      const lastY = toY(lastClose)
-      ctx.fillStyle = '#A8F5DA'
-      ctx.fillRect(chartW + 4, lastY - 9, 60, 18)
-      ctx.fillStyle = '#050505'
-      ctx.font = 'bold 10px Inter, sans-serif'
-      ctx.fillText(lastClose.toFixed(2), chartW + 8, lastY + 3.5)
+    if (!isFullscreen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false)
     }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isFullscreen])
 
-    draw()
-
-    if (reducedMotion) return
-    const timer = window.setInterval(() => {
-      const last = candles[candles.length - 1]
-      const nextOpen = last.close
-      const delta = (Math.random() - 0.48) * 320
-      const nextClose = Math.max(65400, Math.min(68600, nextOpen + delta))
-      candles.shift()
-      candles.push({
-        open: nextOpen,
-        close: nextClose,
-        high: Math.max(nextOpen, nextClose) + Math.random() * 160,
-        low: Math.min(nextOpen, nextClose) - Math.random() * 160,
-        volume: 25 + Math.random() * 70,
-      })
-      draw()
-    }, 1200)
-
-    return () => window.clearInterval(timer)
-  }, [seed, reducedMotion])
+  const statusBadge =
+    status === 'live'
+      ? { label: 'Live · Binance Public Stream', dot: 'bg-[#A8F5DA]', text: 'text-[#A8F5DA]' }
+      : status === 'stale'
+        ? { label: 'Reconnecting Stream…', dot: 'bg-amber-400', text: 'text-amber-300' }
+        : status === 'demo'
+          ? { label: 'Demo Data (Live Feed Unavailable)', dot: 'bg-[#B98CFF]', text: 'text-[#D8C4FF]' }
+          : status === 'error'
+            ? { label: 'Feed Error', dot: 'bg-rose-400', text: 'text-rose-300' }
+            : { label: 'Loading Candles…', dot: 'bg-[#A1A1AA]', text: 'text-[#A1A1AA]' }
 
   return (
     <section
@@ -199,26 +111,26 @@ export function RealTimeAnalysisSection() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-[#A8F5DA]">
-                  <span className="h-2 w-2 rounded-full bg-[#A8F5DA] shadow-[0_0_8px_#A8F5DA]" />
-                  Real Time Analysis · 24/7
+                <span className={`inline-flex items-center gap-2 text-xs font-medium ${statusBadge.text}`}>
+                  <span className={`h-2 w-2 rounded-full ${statusBadge.dot}`} />
+                  {statusBadge.label}
                 </span>
-                <Button
-                  href={PORTAL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  className="px-4 py-1.5 text-xs"
-                >
+                <Button to="/portal" variant="secondary" className="px-4 py-1.5 text-xs">
                   Start Investing
                 </Button>
               </div>
             </div>
 
-            {/* Main Console Grid */}
-            <div className="grid divide-y divide-white/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-              {/* Left: Market Pattern Recognition + Candlestick Chart */}
-              <div className="p-5 sm:p-7 lg:col-span-8">
+            {/* Main Console Body */}
+            <div className="divide-y divide-white/10">
+              {/* Full-Width Interactive TradingView Lightweight Chart */}
+              <div
+                className={
+                  isFullscreen
+                    ? 'fixed inset-0 z-50 flex flex-col bg-[#050507] p-4 sm:p-6'
+                    : 'p-5 sm:p-7'
+                }
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-[11px] font-medium tracking-[0.16em] text-[#A1A1AA] uppercase">
@@ -228,64 +140,110 @@ export function RealTimeAnalysisSection() {
                       AI Powered <span className="text-holographic">Trading Engine</span>
                     </h2>
                   </div>
-                  <span className="rounded-full border border-[#B98CFF]/35 bg-[#B98CFF]/10 px-4 py-1.5 text-xs font-medium text-[#D8C4FF]">
-                    Automated Strategy
-                  </span>
-                </div>
 
-                {/* Inner Chart Panel */}
-                <div className="mt-6 rounded-2xl border border-white/10 bg-[#050507]/90 p-4">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {PAIRS.map((pair, idx) => (
-                        <button
-                          key={pair}
-                          type="button"
-                          onClick={() => setPairIndex(idx)}
-                          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                            pairIndex === idx
-                              ? 'border-[#B98CFF]/50 bg-[#B98CFF]/15 text-[#D8C4FF]'
-                              : 'border-white/10 bg-white/[0.03] text-[#A1A1AA] hover:text-[#F5F5F7]'
-                          }`}
-                        >
-                          {pair}
-                        </button>
-                      ))}
-                      <span className="ml-1 text-[11px] text-[#71717A]">
-                        Illustrative Pattern Feed
+                  {displayOhlc && (
+                    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#050507]/90 px-3.5 py-2 text-[11px] tabular-nums">
+                      <span className="text-[#71717A]">
+                        O <span className="text-[#F5F5F7]">{formatPrice(displayOhlc.open)}</span>
+                      </span>
+                      <span className="text-[#71717A]">
+                        H <span className="text-[#A8F5DA]">{formatPrice(displayOhlc.high)}</span>
+                      </span>
+                      <span className="text-[#71717A]">
+                        L <span className="text-[#F472B6]">{formatPrice(displayOhlc.low)}</span>
+                      </span>
+                      <span className="text-[#71717A]">
+                        C <span className="font-semibold text-[#F5F5F7]">{formatPrice(displayOhlc.close)}</span>
+                      </span>
+                      <span
+                        className={
+                          displayOhlc.changePercent >= 0 ? 'text-[#A8F5DA]' : 'text-[#F472B6]'
+                        }
+                      >
+                        {displayOhlc.changePercent >= 0 ? '+' : ''}
+                        {displayOhlc.changePercent.toFixed(2)}%
                       </span>
                     </div>
+                  )}
+                </div>
 
-                    <div className="flex flex-wrap items-center gap-1">
-                      {TIMEFRAMES.map((tf) => (
-                        <button
-                          key={tf}
-                          type="button"
-                          onClick={() => setTimeframe(tf)}
-                          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                            timeframe === tf
-                              ? 'bg-[#B98CFF] text-[#050505]'
-                              : 'text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F5F5F7]'
-                          }`}
-                        >
-                          {tf}
-                        </button>
-                      ))}
-                    </div>
+                {/* Chart Box */}
+                <div
+                  className={`mt-5 flex flex-col rounded-2xl border border-white/10 bg-[#050507]/95 p-3.5 sm:p-4 ${
+                    isFullscreen ? 'flex-1' : ''
+                  }`}
+                >
+                  <ChartToolbar
+                    selectedSymbol={selectedSymbol}
+                    onSelectSymbol={(sym) => selectSymbol(sym, false)}
+                    timeframe={timeframe}
+                    onChangeTimeframe={setTimeframe}
+                    chartType={chartType}
+                    onChangeChartType={setChartType}
+                    activeIndicators={activeIndicators}
+                    onToggleIndicator={toggleIndicator}
+                    onFitContent={() => chartRef.current?.fitContent()}
+                    onResetView={() => chartRef.current?.resetView()}
+                    onScrollToLatest={() => chartRef.current?.scrollToLatest()}
+                    isFullscreen={isFullscreen}
+                    onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+                  />
+
+                  <div className="relative mt-3 flex-1">
+                    {candles.length === 0 ? (
+                      <div className="flex h-[360px] items-center justify-center gap-2 text-xs text-[#A1A1AA] sm:h-[440px] lg:h-[500px]">
+                        <Loader2 className="h-4 w-4 animate-spin text-[#B98CFF]" />
+                        <span>Loading market candles…</span>
+                      </div>
+                    ) : (
+                      <LightweightChartCanvas
+                        ref={chartRef}
+                        candles={candles}
+                        chartType={chartType}
+                        activeIndicators={activeIndicators}
+                        onHoverOhlc={setHoverOhlc}
+                        onLoadOlder={() => void loadOlderCandles()}
+                        heightClassName={
+                          isFullscreen
+                            ? 'h-[calc(100vh-220px)]'
+                            : 'h-[360px] sm:h-[440px] lg:h-[500px]'
+                        }
+                      />
+                    )}
+
+                    {status === 'loading' && candles.length > 0 && (
+                      <div className="pointer-events-none absolute top-3 right-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#050507]/90 px-3 py-1.5 text-[11px] font-medium text-[#D8C4FF] backdrop-blur-md">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#B98CFF]" />
+                        <span>Updating {selectedSymbol}…</span>
+                      </div>
+                    )}
+
+                    {isLoadingOlder && (
+                      <div className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#050507]/90 px-3 py-1.5 text-[11px] font-medium text-[#D8C4FF] backdrop-blur-md">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#A8F5DA]" />
+                        <span>Loading older history…</span>
+                      </div>
+                    )}
                   </div>
 
-                  <canvas
-                    ref={canvasRef}
-                    width={760}
-                    height={300}
-                    aria-label="XDealAI Pattern Recognition Candlestick Chart"
-                    className="h-[240px] w-full sm:h-[300px]"
-                  />
+                  {/* Attribution & Timestamp */}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-[#71717A]">
+                    <span>
+                      {status === 'demo'
+                        ? errorMessage ?? 'Demo Data — Offline Fallback'
+                        : 'Market data via Binance Public API · Informational only'}
+                    </span>
+                    {lastUpdated && (
+                      <span>
+                        Updated {new Date(lastUpdated).toLocaleTimeString()}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Right: Original 3 Feature Cards */}
-              <div className="flex flex-col justify-center gap-4 p-5 sm:p-7 lg:col-span-4">
+              {/* Bottom 3-Column Feature Strip */}
+              <div className="grid gap-4 p-5 sm:p-7 md:grid-cols-3">
                 {[
                   {
                     icon: Cpu,
@@ -314,6 +272,10 @@ export function RealTimeAnalysisSection() {
                     <a
                       key={item.title}
                       href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        scrollTo(item.href)
+                      }}
                       className="rounded-2xl border border-white/10 bg-[#0B0B0F]/80 p-5 transition-colors hover:border-[#B98CFF]/45"
                     >
                       <div className="flex items-start gap-3.5">
